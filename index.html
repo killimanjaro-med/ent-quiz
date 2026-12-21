@@ -272,7 +272,7 @@ aside,.card{box-shadow:0 3px 12px #15364a08}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
-<style>.sheetGrid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.sheetGrid .cell{font-variant-numeric:tabular-nums;font-size:14px}</style></head>
+<style>.pill.sys:empty{display:none}.bq.keyTarget{box-shadow:inset 3px 0 var(--brand);padding-left:10px}.sheetGrid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.sheetGrid .cell{font-variant-numeric:tabular-nums;font-size:14px}</style></head>
 <body>
 <header>
   <div class="brand"><i></i>耳鼻喉题库<span class="stat" id="hdrSub">第10版 · 669 小题</span></div>
@@ -343,7 +343,7 @@ aside,.card{box-shadow:0 3px 12px #15364a08}
       <span class="stat" id="pos"></span>
     </div>
     <div id="stage"></div>
-    <div class="foot">共 669 题，含 91 道大纲自编题、7 道改判题。6 道原图题已改编为文字题。展开解析中的原题对照可查看修改前的题干和选项。雨课堂 50 题使用非官方参考答案。键盘：← → 切题，A–E 作答，空格/回车提交，G 答题卡，Esc 关闭；答题记录仅保存在本机浏览器。</div>
+    <div class="foot">共 669 题，含 91 道大纲自编题、7 道改判题。6 道原图题已改编为文字题。展开解析中的原题对照可查看修改前的题干和选项。雨课堂 50 题使用非官方参考答案。键盘：← → 切题，1–5 选择 A–E，空格/回车提交，G 答题卡，Esc 关闭；答题记录仅保存在本机浏览器。</div>
   </main>
 </div>
 
@@ -544,7 +544,7 @@ function render(){
       <span class="qno">第 ${card.range} 题 · ${q0.system} · ${q0.unit}</span>
       <span class="pill">${q0['题型']}</span>
       ${q0.p?'<span class="pill pick">🎯 精选</span>':''}
-      <span class="pill sys">${card.kind==="s"?esc(q0.id)+(q0.sub?" · "+esc(q0.sub):""):mixed?"跨章题组":"共用选项"}</span>
+      <span class="pill sys">${card.kind==="s"?esc(q0.sub):mixed?"跨章题组":"共用选项"}</span>
       ${q0.conf==='低'?'<span class="pill low">低置信归类</span>':''}
       <span class="sp" style="flex:1"></span>
       <button class="btn" id="fav" style="padding:3px 9px">${state.fav[q0.id]?'★ 已收藏':'☆ 收藏'}</button>
@@ -570,7 +570,7 @@ function render(){
     const qs = card.qs;
     const shared = Object.entries(qs[0].options||{}).map(([k,v])=>`<span class="bopt" style="cursor:default">${k}. ${esc(v)}</span>`).join('');
     const pickRow = q => `<div class="bopts" data-pick="${q.id}">${Object.keys(q.options).map(k=>`<span class="bopt" data-k="${k}">${k}</span>`).join('')}</div>`;
-    const bqBody = qs.map((q,idx)=>`<div class="bq" data-id="${q.id}"><div class="stat">第 ${card.first+idx} 题 · ${esc(q.id)}${mixed?" · "+esc(q.system)+" · "+esc(q.unit):""}</div><div class="stem">${esc(q.question)}</div>${q.obsolete?`<div class="obsolete-tag">⚠ ${esc(q.obsolete_label||"旧考点")}</div>`:""}${q.image?`<span class="qimg-wrap"><img class="question-image" src="${esc(q.image)}" alt="题目配图" loading="lazy" title="点击查看大图"><span class="qimg-badge">点击放大</span></span>`:q.question.includes("如图")?`<div class="stat" style="color:#a15c00;margin:4px 0">原题含图，尚未匹配到上传图片</div>`:""}${/存疑|有误|冲突|不一致|无法确认/.test(q.answer_note||"")?`<div class="stat" style="color:#a15c00;margin:4px 0">答案核对提示：请阅读下方说明</div>`:""}
+    const bqBody = qs.map((q,idx)=>`<div class="bq" data-id="${q.id}"><div class="stat">第 ${card.first+idx} 题${mixed?" · "+esc(q.system)+" · "+esc(q.unit):""}</div><div class="stem">${esc(q.question)}</div>${q.obsolete?`<div class="obsolete-tag">⚠ ${esc(q.obsolete_label||"旧考点")}</div>`:""}${q.image?`<span class="qimg-wrap"><img class="question-image" src="${esc(q.image)}" alt="题目配图" loading="lazy" title="点击查看大图"><span class="qimg-badge">点击放大</span></span>`:q.question.includes("如图")?`<div class="stat" style="color:#a15c00;margin:4px 0">原题含图，尚未匹配到上传图片</div>`:""}${/存疑|有误|冲突|不一致|无法确认/.test(q.answer_note||"")?`<div class="stat" style="color:#a15c00;margin:4px 0">答案核对提示：请阅读下方说明</div>`:""}
         ${pickRow(q)}${memMode?'':`<button class="btn" data-bsub="${q.id}">提交第${card.first+idx}题</button><button class="btn" data-breveal="${q.id}">看答案</button>`}<div class="fbx" data-fb="${q.id}"></div></div>`).join('');
     stage.innerHTML = `<div class="card">${head}
       <div class="bset"><div class="t">共用备选答案（共 ${qs.length} 题）</div><div class="bopts">${shared}</div></div>
@@ -621,12 +621,12 @@ function fbExpl(q){
   if(q.exam_basis) s += '<div class="exambasis-tag">🎯 ' + esc(q.exam_basis) + '</div>';
   if(q.original){
     const o=q.original;
-    s+='<details class="bkw"><summary>查看原题与原答案 · '+esc(q.id)+'</summary><div class="txt">'+esc(o.source)+'<br>'+esc(o.question)+'<br>'+Object.entries(o.options).map(([k,v])=>k+'. '+esc(v)).join('<br>')+'<br>原题'+(q.id.startsWith('YKT')?'参考':'')+'标记 '+esc(o.answer)+(state.previous?.[q.id]?.pick?' · 旧作答 '+esc(state.previous[q.id].pick):'')+'</div></details>';
+    s+='<details class="bkw"><summary>查看原题与原答案</summary><div class="txt">'+esc(o.source)+'<br>'+esc(o.question)+'<br>'+Object.entries(o.options).map(([k,v])=>k+'. '+esc(v)).join('<br>')+'<br>原题'+(q.id.startsWith('YKT')?'参考':'')+'标记 '+esc(o.answer)+(state.previous?.[q.id]?.pick?' · 旧作答 '+esc(state.previous[q.id].pick):'')+'</div></details>';
     if(o.reason) s+='<details class="bkw"><summary>原题争议记录（修订前）</summary><div class="txt">'+esc(o.reason)+'</div></details>';
   }
   if(q.more) s+='<a target="_blank" rel="noopener noreferrer" href="'+q.more+'">查阅补充依据</a>';
   if(state.priorRound?.[q.id]?.pick) s+='<div>第二轮修订前作答 '+esc(state.priorRound[q.id].pick)+'（已归档）</div>';
-  if(q.answer_note) s += '<br><span class="stat">' + esc(q.answer_note) + '</span>';
+  if(q.answer_note) s += '<br><span class="stat">' + esc(q.answer_note.split(" 合并同考点题")[0].replace(/本题与 ENT2-019 .*一致。/,"答案为 B（外淋巴）。")) + '</span>';
   if(q.ref) s += '<br><span class="stat">参考依据：' + esc(q.ref) + '</span>';
   if(q.qt) {
     const pgn = q.pgno ? ('教材第' + q.pgno + '页') : ('P' + q.page);
@@ -825,10 +825,10 @@ document.addEventListener('keydown', e=>{
   const card = cards[cur]; if(!card) return;
   if(e.key==='ArrowLeft'){ document.getElementById('prev').click(); }
   else if(e.key==='ArrowRight'){ document.getElementById('next').click(); }
-  else if(!memMode && /^[a-eA-E]$/.test(e.key) && card.kind==='s'){
-    const k = e.key.toUpperCase();
-    const el = document.querySelector(`#opts .opt[data-k="${k}"]`);
-    if(el){ el.click(); }
+  else if(!memMode && /^[1-5]$/.test(e.key) && !e.isComposing){
+    const k = 'ABCDE'[Number(e.key)-1];
+    const el = document.querySelector(`:is(#opts .opt,.bq.keyTarget [data-pick] .bopt)[data-k="${k}"]`);
+    if(el){ e.preventDefault(); el.click(); if(card.kind==='b') el.closest('.bq').querySelector('[data-bsub]').focus(); }
   } else if(!memMode && e.target.tagName!=='BUTTON' && (e.key===' '||e.key==='Enter')){
     const s = document.getElementById('submit'); if(s){ e.preventDefault(); s.click(); }
   }
@@ -1141,7 +1141,18 @@ document.getElementById('wipe').onclick = () => {
     if(group.length){
       const firstFav=byId('fav');
       if(firstFav) firstFav.hidden=true;
+      function target(row){group.forEach(r=>r.classList.toggle('keyTarget',r===row))}
+      if(!memMode)target([...group].find(r=>!state.marks[r.dataset.id])||group[0]);
       group.forEach(row => {
+        if(!memMode){
+          row.onfocusin=()=>target(row);
+          row.onclick=e=>{
+            if(e.target.matches('[data-bsub]')&&state.marks[row.dataset.id]){
+              const next=[...group].find(r=>!state.marks[r.dataset.id]);
+              if(next){target(next);e.target.blur()}
+            }else target(row)
+          };
+        }
         const qid=row.dataset.id;
         if(QS.find(q=>String(q.id)===qid)?.original){
           const tag=document.createElement('span'); tag.className='pill low'; tag.textContent='修订题'; row.prepend(tag);
